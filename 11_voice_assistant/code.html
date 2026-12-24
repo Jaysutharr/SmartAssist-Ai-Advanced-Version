@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta content="web_dashboard" name="shell-type"/>
+  <title>SmartAssist AI — Voice Assistant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+  <link href="../sidebar.css" rel="stylesheet"/>
+  <style>
+    @layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}
+    ::-webkit-scrollbar{display:none;}
+    @keyframes pulseAura {
+      0%, 100% { transform: scale(1); opacity: 0.35; }
+      50% { transform: scale(1.12); opacity: 0.55; }
+    }
+    .animate-pulseAura { animation: pulseAura 3s ease-in-out infinite; }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-container": "#635bdb",
+            "secondary-container": "#e4e0f4",
+            "tertiary-fixed": "#d9e3f0",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed": "#131d26",
+            "error": "#ba1a1a",
+            "on-secondary-fixed-variant": "#464555",
+            "on-tertiary-container": "#e7f1fe",
+            "surface-container": "#efecff",
+            "surface-tint": "#544bcb",
+            "secondary-fixed-dim": "#c8c4d7",
+            "on-tertiary-fixed-variant": "#3e4852",
+            "on-secondary-container": "#646373",
+            "surface-container-highest": "#e2e0fa",
+            "inverse-on-surface": "#f2efff",
+            "secondary-fixed": "#e4e0f4",
+            "outline-variant": "#c8c4d6",
+            "inverse-primary": "#c4c0ff",
+            "primary": "#4a40c1",
+            "background": "#fcf8ff",
+            "on-primary-container": "#f2eeff",
+            "on-secondary-fixed": "#1b1a28",
+            "tertiary-fixed-dim": "#bdc7d4",
+            "secondary": "#5e5d6d",
+            "surface-container-low": "#f5f2ff",
+            "on-error": "#ffffff",
+            "on-primary-fixed": "#120068",
+            "on-background": "#1a1a2c",
+            "on-error-container": "#93000a",
+            "on-surface": "#1a1a2c",
+            "surface-container-high": "#e8e5ff",
+            "surface-variant": "#e2e0fa",
+            "surface-bright": "#fcf8ff",
+            "surface": "#fcf8ff",
+            "primary-fixed": "#e3dfff",
+            "tertiary-container": "#646e79",
+            "surface-dim": "#dad7f1",
+            "outline": "#777585",
+            "on-primary-fixed-variant": "#3b2fb3",
+            "inverse-surface": "#2f2f42",
+            "primary-fixed-dim": "#c4c0ff",
+            "on-tertiary": "#ffffff",
+            "on-secondary": "#ffffff",
+            "error-container": "#ffdad6",
+            "on-surface-variant": "#474554",
+            "tertiary": "#4c5660",
+            "on-primary": "#ffffff"
+          },
+          "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+          "spacing": { "space-lg": "1.5rem", "gutter-desktop": "1.5rem", "space-2xl": "3rem", "margin": "1rem", "margin-desktop": "2rem", "gutter": "1rem", "space-xl": "2rem", "space-md": "1rem", "space-sm": "0.5rem", "space-xs": "0.25rem" },
+          "fontFamily": {
+            "headline-lg": [ "Geist" ],
+            "title-md": [ "Geist" ],
+            "headline-lg-mobile": [ "Geist" ],
+            "code-md": [ "JetBrains Mono" ],
+            "code-sm": [ "JetBrains Mono" ],
+            "headline-xl-mobile": [ "Geist" ],
+            "headline-xl": [ "Geist" ],
+            "label-md": [ "Inter" ],
+            "body-lg": [ "Inter" ],
+            "label-sm": [ "JetBrains Mono" ],
+            "body-sm": [ "Inter" ],
+            "body-md": [ "Inter" ]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased">
+  <!-- SIDEBAR NAVIGATION -->
+  <aside class="fixed left-0 top-0 h-full w-[260px] bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between overflow-hidden">
+    <div class="flex flex-col flex-1 min-h-0">
+      <div class="h-16 px-space-md flex items-center justify-between">
+        <div class="flex items-center gap-space-sm cursor-pointer">
+          <img alt="SmartAssist AI Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1ULkDWHhUyiuszNbifO30_a2e5Di9i8gVUGCZfBAJd35ptLfr6cC2eDUqRW-O12LDhKZ5hkjWAk761vcBDsRDJq_kgjeTvKdjtaIA0B0UnuSkVAD5wAJTpXc3C770-o-8BVdSpOlSPaD1P4JPKZPzkzfissfoSqtJF0fXep9jVRWrTMRr9tp55_ITwUvOAtV4mnlpC70WvEO_p_a95qij1OBUNBDrVXwimEsORjivA6HmcT1Lk-oEzmZQ8"/>
+          <span class="font-title-md text-title-md text-on-surface">SmartAssist AI</span>
+        </div>
+        <button class="p-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg transition-colors" type="button" id="sidebar-collapse-btn">
+          <span class="material-symbols-outlined text-[20px]" id="sidebar-collapse-icon">keyboard_double_arrow_left</span>
+        </button>
+      </div>
+
+      <div class="px-space-md pt-space-xs pb-space-sm">
+        <button class="w-full h-10 px-space-md rounded-full bg-primary-container text-on-primary-container font-label-md text-label-md flex items-center justify-center gap-space-xs shadow-[0_1px_4px_rgba(99,91,219,0.25)] hover:bg-primary transition-all duration-200 active:scale-[0.98]" type="button" onclick="if(typeof window.startNewConversation==='function') window.startNewConversation();">
+          <span class="material-symbols-outlined text-[18px]">add</span>
+          <span>New Session</span>
+        </button>
+      </div>
+
+      <div class="px-space-md py-space-xs">
+        <div class="relative flex items-center">
+          <span class="material-symbols-outlined absolute left-3 text-[18px] text-on-surface-variant">search</span>
+          <input class="w-full pl-9 pr-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container/30 transition-all" placeholder="Search sessions..." type="text"/>
+        </div>
+      </div>
+
+      <div class="px-space-md pt-space-sm pb-space-xs">
+        <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Navigation</span>
+      </div>
+
+      <nav class="px-space-sm flex flex-col gap-0.5" data-active-classes="bg-secondary-container text-primary font-semibold">
+        <a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors font-label-md text-label-md" data-path="chat" href="#">
+          <span class="material-symbols-outlined text-[20px]">chat_bubble</span>
+          <span>Chat</span>
+        </a>
+        <a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors font-label-md text-label-md" data-path="study-assistant" href="#">
+          <span class="material-symbols-outlined text-[20px]">menu_book</span>
+          <span>Study Assistant</span>
+        </a>
+        <a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors font-label-md text-label-md" data-path="code-assistant" href="#">
+          <span class="material-symbols-outlined text-[20px]">terminal</span>
+          <span>Code Assistant</span>
+        </a>
+        <a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg transition-colors bg-secondary-container text-primary font-semibold" data-path="voice-assistant" href="#">
+          <span class="material-symbols-outlined text-[20px]">mic</span>
+          <span>Voice Assistant</span>
+        </a>
+        <a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors font-label-md text-label-md" data-path="web-search" href="../12_web_search/code.html">
+          <span class="material-symbols-outlined text-[20px]">travel_explore</span>
+          <span>Web Search</span>
+        </a>
+        <a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors font-label-md text-label-md" data-path="chat-with-pdf" href="#">
+          <span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
+          <span>Chat with PDF</span>
+        </a>
+        <a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors font-label-md text-label-md" data-path="settings" href="#">
+          <span class="material-symbols-outlined text-[20px]">settings</span>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="px-space-md pt-space-md pb-space-xs flex items-center justify-between" id="sidebar-recent-header">
+        <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Recent Sessions</span>
+        <span class="font-code-sm text-code-sm text-on-surface-variant" id="sidebar-recent-count">0</span>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-space-sm flex flex-col gap-0.5" id="sidebar-recent-chats-list">
+        <!-- Dynamically rendered by sidebar.js -->
+      </div>
+    </div>
+
+    <!-- Sidebar Footer -->
+    <div class="p-space-md bg-surface-container/50 flex flex-col gap-space-sm">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-1 p-0.5 rounded-full bg-surface-container-highest">
+          <button class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-lowest shadow-sm text-on-surface font-label-sm text-label-sm" id="theme-btn-light" type="button">
+            <span class="material-symbols-outlined text-[14px]">light_mode</span><span>Light</span>
+          </button>
+          <button class="flex items-center gap-1 px-2 py-0.5 rounded-full text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm" id="theme-btn-dark" type="button">
+            <span class="material-symbols-outlined text-[14px]">dark_mode</span><span>Dark</span>
+          </button>
+        </div>
+        <button class="p-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg transition-colors" id="sidebar-dock-btn" title="Collapse sidebar" type="button">
+          <span class="material-symbols-outlined text-[18px]" id="sidebar-dock-icon">dock_to_left</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-space-sm pt-space-xs cursor-pointer" id="sidebar-profile-section">
+        <img alt="Profile" class="w-9 h-9 rounded-full object-cover ring-2 ring-surface-container-highest" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAvAHnR1fa6JT1FVl0xNpyHbltLQ6aouT_8T0_F9c0bu1cwk8NOV6UjxPfiz_oEL56XT7CiojyccOAEMVCAYiNT8KA-hO_9r6PVeND9Y8FaeoHRgBU2WTUlpjDInBU4EXKcxhOIiZv4xmR0FJqs2FFHk55J3Sh7iiwKZUNI6PEUWFKP9AAfh3YZ98tHg0iFH0dwPf1Lzu_d0vaRq98n0G5DELNhP7IfWJHAvDZrB_VpmGyvSUC5b76t"/>
+        <div class="flex flex-col min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
+            <span class="font-label-md text-label-md text-on-surface truncate">Alex Chen</span>
+            <span class="px-1.5 py-0.2 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm shrink-0">CSE</span>
+          </div>
+          <span class="font-body-sm text-body-sm text-on-surface-variant truncate">alex.chen@university.edu</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN PAGE CONTENT -->
+  <div class="pl-[260px]">
+    <!-- Top Header -->
+    <header class="fixed top-0 left-[260px] right-0 h-16 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg">
+      <div class="flex items-center gap-space-md">
+        <img alt="SmartAssist AI Logo" class="h-8 w-auto object-contain cursor-pointer" src="https://lh3.googleusercontent.com/aida/AEtjO1ULkDWHhUyiuszNbifO30_a2e5Di9i8gVUGCZfBAJd35ptLfr6cC2eDUqRW-O12LDhKZ5hkjWAk761vcBDsRDJq_kgjeTvKdjtaIA0B0UnuSkVAD5wAJTpXc3C770-o-8BVdSpOlSPaD1P4JPKZPzkzfissfoSqtJF0fXep9jVRWrTMRr9tp55_ITwUvOAtV4mnlpC70WvEO_p_a95qij1OBUNBDrVXwimEsORjivA6HmcT1Lk-oEzmZQ8"/>
+        <div class="flex items-center gap-space-xs font-body-sm text-body-sm text-on-surface-variant">
+          <span>Workspace</span>
+          <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+          <span class="text-on-surface font-label-md text-label-md">Voice Assistant</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-space-md">
+        <div class="flex items-center gap-space-sm">
+          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container font-code-sm text-code-sm text-primary">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>
+            <span>Gemini Live Duplex</span>
+          </div>
+          <div class="flex items-center gap-1 px-2 py-1 rounded-full bg-surface-container-low font-code-sm text-code-sm text-tertiary">
+            <span class="material-symbols-outlined text-[14px]">bolt</span>
+            <span>24ms</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-space-xs text-on-surface-variant">
+          <button class="p-1.5 rounded-lg hover:bg-surface-container hover:text-on-surface transition-colors" type="button" title="Help">
+            <span class="material-symbols-outlined text-[20px]">help_outline</span>
+          </button>
+          <button class="p-1.5 rounded-lg hover:bg-surface-container hover:text-on-surface transition-colors relative" type="button" title="Notifications">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span class="w-2 h-2 rounded-full bg-primary-container absolute top-1.5 right-1.5"></span>
+          </button>
+        </div>
+
+        <img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-1 ring-outline-variant cursor-pointer" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAvAHnR1fa6JT1FVl0xNpyHbltLQ6aouT_8T0_F9c0bu1cwk8NOV6UjxPfiz_oEL56XT7CiojyccOAEMVCAYiNT8KA-hO_9r6PVeND9Y8FaeoHRgBU2WTUlpjDInBU4EXKcxhOIiZv4xmR0FJqs2FFHk55J3Sh7iiwKZUNI6PEUWFKP9AAfh3YZ98tHg0iFH0dwPf1Lzu_d0vaRq98n0G5DELNhP7IfWJHAvDZrB_VpmGyvSUC5b76t"/>
+      </div>
+    </header>
+
+    <main class="relative pt-16 bg-surface min-h-screen">
+      <div class="flex flex-col w-full">
+        <div class="w-full px-space-lg py-space-md flex flex-col gap-space-lg">
+
+          <!-- 1. READY STATE CANVAS -->
+          <div class="flex flex-col gap-space-lg" id="ready-canvas">
+            <!-- Top Action Bar & Header Controls -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+              <div>
+                <div class="flex items-center gap-space-xs font-body-sm text-body-sm text-on-surface-variant">
+                  <span>Workspace</span>
+                  <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+                  <span class="text-primary font-label-md text-label-md">Voice Assistant</span>
+                  <span class="inline-block w-1 h-1 rounded-full bg-outline-variant mx-1"></span>
+                  <span class="font-code-sm text-code-sm text-tertiary">Real-time WebSocket • 24ms</span>
+                </div>
+                <div class="flex items-baseline gap-space-sm mt-1">
+                  <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Voice Assistant</h1>
+                  <span class="font-body-md text-body-md text-on-surface-variant">Talk naturally with low-latency duplex AI.</span>
+                </div>
+              </div>
+
+              <!-- Quick Controls -->
+              <div class="flex flex-wrap items-center gap-space-sm">
+                <!-- Input Device Selector -->
+                <div class="relative group">
+                  <button class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface shadow-sm hover:bg-surface-container transition-colors text-label-md font-label-md">
+                    <span class="material-symbols-outlined text-[18px] text-primary">mic</span>
+                    <span class="truncate max-w-[190px]">Default Microphone</span>
+                    <span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span>
+                  </button>
+                </div>
+
+                <!-- Voice Personality Badge -->
+                <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary-container text-on-secondary-container shadow-sm font-label-md text-label-md hover:bg-secondary-fixed transition-colors" id="voiceSelectBtn" title="Click to cycle voice">
+                  <span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">graphic_eq</span>
+                  <span id="voiceNameLabel">Aoede • Natural Spoken</span>
+                </button>
+
+                <!-- Noise Suppression Toggle -->
+                <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface shadow-sm hover:bg-surface-container transition-all font-label-md text-label-md" id="noiseSuppressionToggle">
+                  <span class="material-symbols-outlined text-[18px] text-primary-container" id="denoiseIcon">noise_control_off</span>
+                  <span>Neural De-noise</span>
+                  <span class="w-2 h-2 rounded-full bg-primary-container" id="denoiseStatus"></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Acoustic Stage Canvas -->
+            <div class="relative w-full rounded-2xl bg-surface-container-lowest shadow-sm overflow-hidden flex flex-col items-center justify-between p-space-lg lg:p-space-2xl min-h-[560px]">
+              <!-- Ambient Glow and Halo Underlays -->
+              <div class="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden">
+                <div class="w-[640px] h-[640px] rounded-full bg-gradient-to-tr from-primary-container/10 via-surface-tint/15 to-transparent blur-3xl opacity-70 transform -translate-y-6 animate-pulse"></div>
+                <div class="absolute w-[440px] h-[440px] rounded-full bg-secondary-container/40 blur-2xl opacity-60"></div>
+                <div class="absolute w-[360px] h-[360px] rounded-full bg-surface-container/30"></div>
+                <div class="absolute w-[520px] h-[520px] rounded-full bg-surface-container/20"></div>
+                <div class="absolute w-[700px] h-[700px] rounded-full bg-surface-container/10"></div>
+              </div>
+
+              <!-- Stage Overhead Indicator -->
+              <div class="relative z-10 flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface-container/80 backdrop-blur-md text-on-surface-variant font-code-sm text-code-sm">
+                <span class="w-2 h-2 rounded-full bg-primary-container animate-ping"></span>
+                <span>Acoustic Session Ready</span>
+                <span class="text-outline-variant">•</span>
+                <span class="text-primary font-medium">Gemini 2.5 Flash Native Audio</span>
+              </div>
+
+              <!-- Center Voice Sphere & Reactive Orb -->
+              <div class="relative z-10 flex flex-col items-center justify-center my-auto py-6">
+                <div class="relative flex items-center justify-center cursor-pointer group" onclick="if(window.SmartAssistVoice) window.SmartAssistVoice.startConversation();">
+                  <!-- Outer Pulsing Glow Aura -->
+                  <div class="absolute w-72 h-72 rounded-full bg-gradient-to-tr from-primary via-primary-container to-surface-tint opacity-35 blur-xl transition-all duration-700 group-hover:scale-110 group-hover:opacity-50" id="orbHalo"></div>
+                  <div class="absolute w-64 h-64 rounded-full bg-primary-container/20 animate-ping" style="animation-duration: 3.5s;"></div>
+                  <div class="absolute w-56 h-56 rounded-full bg-surface-tint/25 animate-pulse" style="animation-duration: 2.2s;"></div>
+
+                  <!-- The Core Orb -->
+                  <div class="relative w-48 h-48 rounded-full shadow-2xl overflow-hidden flex items-center justify-center transform transition-transform duration-500 group-hover:scale-105" style="background: radial-gradient(circle at 35% 30%, #fcf8ff 0%, #c4c0ff 30%, #635bdb 70%, #3b2fb3 100%);">
+                    <div class="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-surface-container-lowest/40 mix-blend-overlay"></div>
+                    <div class="absolute -inset-[100%] bg-gradient-to-r from-transparent via-surface-container-lowest/25 to-transparent rotate-45 transform transition-transform duration-1000 group-hover:translate-x-full"></div>
+                    <!-- Central Core Audio Waveform Glyph -->
+                    <div class="relative flex items-center justify-center gap-1.5 z-20">
+                      <span class="w-1.5 h-6 rounded-full bg-surface-container-lowest/90 transition-all duration-300" id="wave1"></span>
+                      <span class="w-1.5 h-11 rounded-full bg-surface-container-lowest/90 transition-all duration-300" id="wave2"></span>
+                      <span class="w-1.5 h-16 rounded-full bg-surface-container-lowest/90 transition-all duration-300" id="wave3"></span>
+                      <span class="w-1.5 h-10 rounded-full bg-surface-container-lowest/90 transition-all duration-300" id="wave4"></span>
+                      <span class="w-1.5 h-5 rounded-full bg-surface-container-lowest/90 transition-all duration-300" id="wave5"></span>
+                    </div>
+                    <div class="absolute top-5 left-7 w-8 h-4 rounded-full bg-surface-container-lowest/50 blur-[2px] transform -rotate-12"></div>
+                  </div>
+                </div>
+
+                <!-- Status & Ultra Low Latency Label -->
+                <div class="flex flex-col items-center gap-1 mt-space-lg text-center">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-primary-container"></span>
+                    <span class="font-title-md text-title-md text-on-surface font-medium" id="callStatusText">Ready to listen</span>
+                  </div>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant">Tap the orb or press start for real-time duplex speech in English</p>
+                </div>
+
+                <!-- Primary CTA Trigger -->
+                <div class="mt-space-md flex items-center gap-3">
+                  <button class="h-12 px-space-xl rounded-full bg-primary-container text-on-primary-container font-label-md text-label-md flex items-center justify-center gap-space-xs shadow-lg hover:bg-primary transition-all duration-200 active:scale-95 group" id="primaryVoiceButton">
+                    <span class="material-symbols-outlined text-[20px] transition-transform group-hover:scale-110" id="callIcon">mic</span>
+                    <span id="callBtnText">Start Conversation</span>
+                  </button>
+                </div>
+
+                <!-- Spoken Dialogue Topic Suggestion Pills -->
+                <div class="mt-space-lg flex flex-wrap items-center justify-center gap-2 max-w-2xl px-space-md">
+                  <button class="topic-pill px-3.5 py-1.5 rounded-full bg-surface-container-low hover:bg-secondary-container text-on-surface-variant hover:text-primary transition-all font-body-sm text-body-sm flex items-center gap-1.5 active:scale-98" type="button">
+                    <span class="material-symbols-outlined text-[16px] text-primary">lightbulb</span>
+                    <span>Brainstorm system architecture ideas</span>
+                  </button>
+                  <button class="topic-pill px-3.5 py-1.5 rounded-full bg-surface-container-low hover:bg-secondary-container text-on-surface-variant hover:text-primary transition-all font-body-sm text-body-sm flex items-center gap-1.5 active:scale-98" type="button">
+                    <span class="material-symbols-outlined text-[16px] text-primary">psychology</span>
+                    <span>Explain Raft consensus verbally</span>
+                  </button>
+                  <button class="topic-pill px-3.5 py-1.5 rounded-full bg-surface-container-low hover:bg-secondary-container text-on-surface-variant hover:text-primary transition-all font-body-sm text-body-sm flex items-center gap-1.5 active:scale-98" type="button">
+                    <span class="material-symbols-outlined text-[16px] text-primary">school</span>
+                    <span>Practice CSE mock technical interview</span>
+                  </button>
+                  <button class="topic-pill px-3.5 py-1.5 rounded-full bg-surface-container-low hover:bg-secondary-container text-on-surface-variant hover:text-primary transition-all font-body-sm text-body-sm flex items-center gap-1.5 active:scale-98" type="button">
+                    <span class="material-symbols-outlined text-[16px] text-primary">bug_report</span>
+                    <span>Debug memory leaks through dialogue</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live Microphone Visualizer & Telemetry -->
+              <div class="relative z-10 w-full max-w-3xl rounded-xl bg-surface-container/60 backdrop-blur-md p-space-md flex flex-col md:flex-row items-center justify-between gap-space-md shadow-sm">
+                <div class="flex items-center gap-space-md w-full md:w-auto">
+                  <div class="flex flex-col">
+                    <span class="font-label-sm text-label-sm uppercase text-on-surface-variant tracking-wider">Audio Input</span>
+                    <span class="font-code-sm text-code-sm text-on-surface font-medium">16kHz Linear PCM</span>
+                  </div>
+                  <div class="flex items-center gap-1 h-6 px-2 py-1 rounded bg-surface-container-lowest shadow-inner" id="audioMeter">
+                    <span class="w-1 h-2 rounded-full bg-primary transition-all duration-75"></span>
+                    <span class="w-1 h-3 rounded-full bg-primary transition-all duration-75"></span>
+                    <span class="w-1 h-4 rounded-full bg-primary transition-all duration-75"></span>
+                    <span class="w-1 h-5 rounded-full bg-primary-container transition-all duration-75"></span>
+                    <span class="w-1 h-3 rounded-full bg-primary-container transition-all duration-75"></span>
+                    <span class="w-1 h-2 rounded-full bg-outline-variant transition-all duration-75"></span>
+                    <span class="w-1 h-1.5 rounded-full bg-outline-variant transition-all duration-75"></span>
+                    <span class="w-1 h-1.5 rounded-full bg-outline-variant transition-all duration-75"></span>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-space-lg text-on-surface-variant font-code-sm text-code-sm">
+                  <div class="flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px] text-primary">speed</span>
+                    <span>24ms RTT</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px] text-primary">spatial_audio</span>
+                    <span>24kHz Full Duplex</span>
+                  </div>
+                  <div class="flex items-center gap-2 pl-2">
+                    <span class="font-label-sm text-label-sm text-on-surface">Hands-free</span>
+                    <button class="w-9 h-5 rounded-full bg-primary-container p-0.5 transition-colors relative flex items-center" id="handsFreeBtn" type="button">
+                      <span class="w-4 h-4 rounded-full bg-surface-container-lowest shadow transform translate-x-4 transition-transform" id="handsFreeKnob"></span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Supplementary Cards Grid -->
+            <!-- Supplementary Cards Grid (Fully Dynamic) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+              <!-- Card 1: Voice Output Profile -->
+              <div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="font-title-md text-title-md text-on-surface">Voice Output Profile</span>
+                    <button id="voice-settings-btn" class="p-1 rounded-lg text-primary hover:bg-surface-container transition-colors cursor-pointer" title="Open Voice Configuration Options" type="button">
+                      <span class="material-symbols-outlined text-[20px]">tune</span>
+                    </button>
+                  </div>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Calibrated for natural English spoken clarity.</p>
+                  <div class="mt-space-md space-y-3 font-body-sm text-body-sm">
+                    <!-- Speaking Pace Slider -->
+                    <div>
+                      <div class="flex justify-between text-on-surface mb-1">
+                        <span>Speaking Pace</span>
+                        <span id="speaking-pace-label" class="font-code-sm text-code-sm text-primary">1.0x (Natural)</span>
+                      </div>
+                      <input id="speaking-pace-slider" class="w-full h-1.5 bg-surface-container rounded-lg appearance-none cursor-pointer accent-primary" max="1.5" min="0.75" step="0.05" title="Speaking Pace" type="range" value="1.0"/>
+                    </div>
+                    <!-- Interruption Sensitivity Slider -->
+                    <div>
+                      <div class="flex justify-between text-on-surface mb-1">
+                        <span>Interruption Sensitivity</span>
+                        <span id="sensitivity-label" class="font-code-sm text-code-sm text-primary">High (Instant VAD)</span>
+                      </div>
+                      <input id="sensitivity-slider" class="w-full h-1.5 bg-surface-container rounded-lg appearance-none cursor-pointer accent-primary" max="3" min="1" step="1" title="Interruption Sensitivity" type="range" value="3"/>
+                    </div>
+                  </div>
+                </div>
+                <div class="pt-space-md flex items-center justify-between text-on-surface-variant font-label-md text-label-md border-t border-surface-container/60 mt-3">
+                  <span>Acoustic Output</span>
+                  <button id="acoustic-output-btn" class="flex items-center gap-1.5 px-2 py-1 rounded-md bg-surface-container hover:bg-surface-container-high transition-colors text-primary font-medium text-xs cursor-pointer" type="button" title="Click to cycle acoustic profile">
+                    <span class="material-symbols-outlined text-[15px]">equalizer</span>
+                    <span id="acoustic-output-label">Binaural Natural</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Card 2: Live Session Context -->
+              <div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <span class="font-title-md text-title-md text-on-surface">Live Session Context</span>
+                    <span class="material-symbols-outlined text-primary text-[20px]">psychology_alt</span>
+                  </div>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Context and knowledge domains referenced in speech.</p>
+                  <div id="live-session-context-container" class="mt-space-md space-y-2">
+                    <div class="flex items-center gap-2 p-2 rounded-lg bg-surface-container-low font-body-sm text-body-sm">
+                      <span class="material-symbols-outlined text-[18px] text-on-surface-variant">radio_button_unchecked</span>
+                      <span class="truncate text-on-surface-variant">No active conversation</span>
+                      <span class="ml-auto text-on-surface-variant font-label-sm text-label-sm">Inactive</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="pt-space-md flex items-center justify-between border-t border-surface-container/60 mt-3">
+                  <span class="font-body-sm text-body-sm text-on-surface-variant">Model Pipeline</span>
+                  <span id="model-pipeline-badge" class="font-code-sm text-code-sm text-on-surface-variant font-medium">Standby</span>
+                </div>
+              </div>
+
+              <!-- Card 3: Voice History -->
+              <div class="rounded-xl bg-surface-container-lowest p-space-md shadow-sm flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span class="font-title-md text-title-md text-on-surface">Voice History</span>
+                      <span id="voice-history-count" class="font-code-sm text-code-sm px-1.5 py-0.2 rounded-full bg-surface-container text-on-surface-variant text-xs">0</span>
+                    </div>
+                    <span class="material-symbols-outlined text-primary text-[20px]">history</span>
+                  </div>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Spoken dialogues saved automatically to Recent Chats.</p>
+                  <div id="voice-history-list" class="mt-space-md space-y-2 max-h-[160px] overflow-y-auto">
+                    <div class="py-4 text-center text-on-surface-variant font-body-sm text-xs">
+                      Loading history...
+                    </div>
+                  </div>
+                </div>
+                <div class="pt-space-md border-t border-surface-container/60 mt-3 flex items-center justify-between text-xs text-on-surface-variant">
+                  <span>Sessions saved to Voice Assistant</span>
+                  <button id="view-all-voice-history-btn" class="text-primary hover:underline font-medium cursor-pointer" type="button">See all</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. ACTIVE CONVERSATION CANVAS (Hidden by default, shown when call begins) -->
+          <div class="hidden flex-col gap-space-lg" id="active-canvas">
+            <!-- Telemetry Bar -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-md bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
+              <div class="flex flex-wrap items-center gap-space-sm">
+                <div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label-md text-label-md shadow-sm">
+                  <span class="w-2 h-2 rounded-full bg-surface animate-ping"></span>
+                  <span>Live Session • <span id="live-session-timer">00:00</span></span>
+                </div>
+                <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container font-code-sm text-code-sm text-on-surface-variant">
+                  <span class="material-symbols-outlined text-[16px] text-primary-container">wifi_tethering</span>
+                  <span>Gemini Live WebSocket (24ms)</span>
+                </div>
+                <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container font-code-sm text-code-sm text-secondary">
+                  <span class="material-symbols-outlined text-[15px]">graphic_eq</span>
+                  <span>24kHz Full Duplex</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-space-xs">
+                <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors shadow-sm" id="toggle-stage-btn" title="Toggle Full Acoustic Focus" type="button">
+                  <span class="material-symbols-outlined text-[18px]">fullscreen</span>
+                  <span class="hidden sm:inline">Focus Mode</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Dual Canvas Architecture -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+              <!-- Left: Acoustic Voice Stage -->
+              <section class="xl:col-span-7 flex flex-col rounded-xl bg-surface-container-lowest p-space-lg shadow-sm relative overflow-hidden min-h-[680px] justify-between">
+                <!-- Ambient Glows -->
+                <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-primary-fixed blur-3xl opacity-40 pointer-events-none"></div>
+                <div class="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-secondary-container blur-3xl opacity-50 pointer-events-none"></div>
+
+                <!-- State Pills -->
+                <div class="relative z-10 flex items-center justify-between flex-wrap gap-space-sm">
+                  <div class="inline-flex p-1 rounded-full bg-surface-container-low shadow-inner">
+                    <button class="state-pill px-3 py-1 rounded-full text-on-surface-variant font-label-sm text-label-sm flex items-center gap-1.5 transition-all" id="state-listen" type="button">
+                      <span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                      <span>Listening</span>
+                    </button>
+                    <button class="state-pill px-3 py-1 rounded-full text-on-surface-variant font-label-sm text-label-sm flex items-center gap-1.5 transition-all" id="state-think" type="button">
+                      <span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                      <span>Thinking</span>
+                    </button>
+                    <button class="state-pill px-3 py-1 rounded-full text-on-surface-variant font-label-sm text-label-sm flex items-center gap-1.5 transition-all" id="state-speak" type="button">
+                      <span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+                      <span>Speaking</span>
+                    </button>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-md bg-secondary-container text-on-secondary-container font-code-sm text-code-sm">
+                      Voice: Aoede (Natural/Technical)
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Central Glowing Voice Orb -->
+                <div class="relative z-10 flex flex-col items-center justify-center my-auto py-8">
+                  <div class="relative flex items-center justify-center w-72 h-72 sm:w-80 sm:h-80">
+                    <div class="absolute inset-0 rounded-full border-2 border-primary-container/20 scale-125 animate-ping opacity-25 duration-1000"></div>
+                    <div class="absolute inset-2 rounded-full bg-primary-fixed/20 animate-pulse blur-xl"></div>
+                    <svg class="absolute inset-0 w-full h-full pointer-events-none" fill="none" viewbox="0 0 320 320">
+                      <circle class="text-primary-container/15" cx="160" cy="160" r="148" stroke="currentColor" stroke-dasharray="4 8" stroke-width="1.5"></circle>
+                      <circle class="text-primary/25" cx="160" cy="160" r="126" stroke="currentColor" stroke-width="1"></circle>
+                      <circle class="text-primary-container/30" cx="160" cy="160" r="102" stroke="currentColor" stroke-dasharray="8 6" stroke-width="1.5"></circle>
+                    </svg>
+
+                    <!-- The Orb -->
+                    <div class="relative w-48 h-48 sm:w-56 sm:h-56 rounded-full shadow-[0_20px_50px_rgba(99,91,219,0.35)] flex items-center justify-center transition-transform duration-300 bg-gradient-to-tr from-primary via-primary-container to-secondary-fixed" id="voice-orb">
+                      <div class="absolute inset-2 rounded-full bg-gradient-to-b from-white/35 via-transparent to-black/25 mix-blend-overlay"></div>
+                      <div class="absolute inset-4 rounded-full bg-gradient-to-tl from-primary-fixed via-primary-container to-transparent opacity-85 blur-sm animate-spin" style="animation-duration: 14s;"></div>
+                      <div class="w-24 h-24 rounded-full bg-surface-container-lowest/90 backdrop-blur-md shadow-inner flex flex-col items-center justify-center gap-1 z-10">
+                        <span class="material-symbols-outlined text-[32px] text-primary-container" style="font-variation-settings: 'FILL' 1;">graphic_eq</span>
+                        <span class="font-code-sm text-code-sm text-primary font-semibold tracking-wider">LIVE</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Active Caption & Equalizer -->
+                  <div class="mt-8 flex flex-col items-center text-center gap-space-sm max-w-md">
+                    <h3 class="font-headline-lg text-headline-lg text-on-surface" id="voice-orb-subtitle">Ready to talk</h3>
+                    <p class="font-body-md text-body-md text-on-surface-variant">Speak naturally in English or interrupt at any time.</p>
+
+                    <!-- 12-band Equalizer Visualizer -->
+                    <div class="flex items-end justify-center gap-1.5 h-8 mt-2 px-4 py-1 rounded-full bg-surface-container-low shadow-sm">
+                      <span class="eq-bar w-1 rounded-full bg-primary-container h-1 transition-all"></span>
+                      <span class="eq-bar w-1 rounded-full bg-primary h-1 transition-all"></span>
+                      <span class="eq-bar w-1 rounded-full bg-primary-container h-1 transition-all"></span>
+                      <span class="eq-bar w-1 rounded-full bg-primary h-1 transition-all"></span>
+                      <span class="eq-bar w-1 rounded-full bg-primary-container h-1 transition-all"></span>
+                      <span class="eq-bar w-1 rounded-full bg-primary h-1 transition-all"></span>
+                      <span class="eq-bar w-1 rounded-full bg-primary-container h-1 transition-all"></span>
+                      <span class="eq-bar w-1 rounded-full bg-primary h-1 transition-all"></span>
+                      <span class="eq-bar w-1 rounded-full bg-primary-container h-1 transition-all"></span>
+                      <span class="eq-bar w-1 rounded-full bg-primary h-1 transition-all"></span>
+                      <span class="eq-bar w-1 rounded-full bg-primary-container h-1 transition-all"></span>
+                      <span class="eq-bar w-1 rounded-full bg-primary h-1 transition-all"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Floating Audio Control Dock -->
+                <div class="relative z-20 mt-6 pt-4 bg-surface-container-low/80 backdrop-blur-md rounded-2xl p-space-md shadow-md flex flex-wrap items-center justify-between gap-space-md">
+                  <div class="flex items-center gap-space-xs sm:gap-space-sm flex-wrap">
+                    <!-- Mute Mic -->
+                    <button class="h-11 px-4 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center gap-2 shadow-sm transition-all active:scale-95" id="mic-toggle-btn" type="button">
+                      <span class="material-symbols-outlined text-[20px] text-primary">mic</span>
+                      <span id="mic-label">Mute Mic</span>
+                    </button>
+
+                    <!-- Tap to Interrupt -->
+                    <button class="h-11 px-4 rounded-xl bg-secondary-container hover:bg-secondary-fixed text-primary font-label-md text-label-md flex items-center gap-2 shadow-sm transition-all active:scale-95" id="interrupt-btn" type="button">
+                      <span class="material-symbols-outlined text-[20px]">front_hand</span>
+                      <span>Tap to Interrupt</span>
+                    </button>
+                  </div>
+
+                  <!-- Volume & Hang Up -->
+                  <div class="flex items-center gap-space-md flex-1 max-w-xs justify-end">
+                    <div class="flex items-center gap-2 w-full max-w-[170px]">
+                      <span class="material-symbols-outlined text-[18px] text-on-surface-variant">volume_up</span>
+                      <input class="w-full h-1.5 bg-surface-container-highest rounded-lg appearance-none cursor-pointer accent-primary-container" id="volume-slider" max="100" min="0" title="Output Volume" type="range" value="85"/>
+                    </div>
+                    <button class="h-11 px-4 rounded-xl bg-error text-white hover:bg-red-700 font-label-md text-label-md flex items-center gap-2 shadow-sm transition-all shrink-0 active:scale-95" id="end-call-btn" type="button">
+                      <span class="material-symbols-outlined text-[20px]">call_end</span>
+                      <span>End</span>
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Right: Real-time Live Transcript -->
+              <section class="xl:col-span-5 flex flex-col rounded-xl bg-surface-container-lowest shadow-sm h-[720px] overflow-hidden">
+                <!-- Transcript Header -->
+                <div class="px-space-md py-space-sm bg-surface-container-low flex items-center justify-between gap-space-sm">
+                  <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[20px] text-primary-container">notes</span>
+                    <h2 class="font-title-md text-title-md text-on-surface font-semibold">Live Transcript</h2>
+                    <span class="w-2 h-2 rounded-full bg-primary-container"></span>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <button class="px-2.5 py-1 rounded-md bg-surface-container text-primary font-label-sm text-label-sm flex items-center gap-1 hover:bg-surface-container-high transition-colors" id="autoscroll-btn" title="Auto-scroll enabled" type="button">
+                      <span class="material-symbols-outlined text-[14px]">south</span>
+                      <span>Auto-scroll</span>
+                    </button>
+                    <button class="p-1.5 rounded-md hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" id="export-transcript-btn" title="Export transcript markdown" type="button">
+                      <span class="material-symbols-outlined text-[18px]">download</span>
+                    </button>
+                    <button class="p-1.5 rounded-md hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" id="clear-transcript-btn" title="Clear transcript" type="button">
+                      <span class="material-symbols-outlined text-[18px]">delete_sweep</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Transcript Message Feed -->
+                <div class="flex-1 overflow-y-auto p-space-md flex flex-col gap-space-md bg-surface-container-lowest" id="transcript-feed">
+                  <!-- Messages dynamically appended by voice-assistant.js -->
+                </div>
+
+                <!-- Fallback Keyboard Input -->
+                <div class="p-space-sm bg-surface-container-low">
+                  <form class="relative flex items-center" id="fallback-form">
+                    <input class="w-full pl-3.5 pr-12 py-2.5 rounded-xl bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary-container/30 transition-all shadow-sm" id="fallback-input" placeholder="Type message fallback if in a noisy hall..." type="text"/>
+                    <button class="absolute right-1.5 h-8 w-8 rounded-lg bg-primary-container text-on-primary-container hover:bg-primary transition-colors flex items-center justify-center shadow-sm" title="Send text into voice conversation" type="submit">
+                      <span class="material-symbols-outlined text-[18px]">arrow_upward</span>
+                    </button>
+                  </form>
+                  <div class="flex items-center justify-between pt-1 px-1 text-on-surface-variant font-label-sm text-label-sm">
+                    <span>Press Enter to send</span>
+                    <span class="flex items-center gap-1">
+                      <span class="material-symbols-outlined text-[12px]">keyboard</span>
+                      <span>Spoken Voice Synthesis Active</span>
+                    </span>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Voice Configuration Options Modal -->
+  <div id="voice-settings-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-container-lowest rounded-2xl shadow-2xl max-w-md w-full border border-surface-container-high p-space-lg flex flex-col gap-space-md animate-in fade-in zoom-in-95 duration-150">
+      <div class="flex items-center justify-between pb-space-xs border-b border-surface-container">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary text-[22px]">tune</span>
+          <h3 class="font-title-md text-title-md text-on-surface font-semibold">Voice Configuration Options</h3>
+        </div>
+        <button id="close-voice-settings-btn" class="p-1 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" type="button">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Voice Persona -->
+        <div>
+          <label class="block font-label-md text-label-md text-on-surface font-medium mb-1.5">Voice Persona (Gemini Native Audio)</label>
+          <div class="grid grid-cols-2 gap-2" id="modal-voice-persona-options">
+            <button class="voice-opt-pill px-3 py-2 rounded-lg border border-surface-container-high text-left text-xs hover:border-primary transition-all flex flex-col gap-0.5" data-voice="Aoede" type="button">
+              <span class="font-medium text-on-surface">Aoede</span>
+              <span class="text-on-surface-variant text-[11px]">Analytical &amp; Warm</span>
+            </button>
+            <button class="voice-opt-pill px-3 py-2 rounded-lg border border-surface-container-high text-left text-xs hover:border-primary transition-all flex flex-col gap-0.5" data-voice="Puck" type="button">
+              <span class="font-medium text-on-surface">Puck</span>
+              <span class="text-on-surface-variant text-[11px]">Energetic &amp; Upbeat</span>
+            </button>
+            <button class="voice-opt-pill px-3 py-2 rounded-lg border border-surface-container-high text-left text-xs hover:border-primary transition-all flex flex-col gap-0.5" data-voice="Charon" type="button">
+              <span class="font-medium text-on-surface">Charon</span>
+              <span class="text-on-surface-variant text-[11px]">Deep &amp; Resonant</span>
+            </button>
+            <button class="voice-opt-pill px-3 py-2 rounded-lg border border-surface-container-high text-left text-xs hover:border-primary transition-all flex flex-col gap-0.5" data-voice="Kore" type="button">
+              <span class="font-medium text-on-surface">Kore</span>
+              <span class="text-on-surface-variant text-[11px]">Calm &amp; Soothing</span>
+            </button>
+            <button class="voice-opt-pill px-3 py-2 rounded-lg border border-surface-container-high text-left text-xs hover:border-primary transition-all flex flex-col gap-0.5 col-span-2" data-voice="Fenrir" type="button">
+              <span class="font-medium text-on-surface">Fenrir</span>
+              <span class="text-on-surface-variant text-[11px]">Direct &amp; Authoritative</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Speaking Pace in modal -->
+        <div>
+          <div class="flex justify-between text-on-surface mb-1">
+            <label class="font-label-md text-label-md font-medium">Speaking Pace</label>
+            <span id="modal-pace-label" class="font-code-sm text-code-sm text-primary">1.0x (Natural)</span>
+          </div>
+          <input id="modal-pace-slider" class="w-full h-1.5 bg-surface-container rounded-lg appearance-none cursor-pointer accent-primary" max="1.5" min="0.75" step="0.05" type="range" value="1.0"/>
+          <div class="flex justify-between text-[11px] text-on-surface-variant mt-1">
+            <span>0.75x Relaxed</span>
+            <span>1.0x Normal</span>
+            <span>1.5x Brisk</span>
+          </div>
+        </div>
+
+        <!-- Interruption Sensitivity in modal -->
+        <div>
+          <label class="block font-label-md text-label-md text-on-surface font-medium mb-1.5">Interruption Sensitivity</label>
+          <div class="grid grid-cols-3 gap-2" id="modal-sensitivity-options">
+            <button class="sens-opt-pill px-2.5 py-1.5 rounded-lg border border-surface-container-high text-center text-xs hover:border-primary transition-all" data-level="1" type="button">
+              <div class="font-medium text-on-surface">Low</div>
+              <div class="text-[10px] text-on-surface-variant">Deliberate</div>
+            </button>
+            <button class="sens-opt-pill px-2.5 py-1.5 rounded-lg border border-surface-container-high text-center text-xs hover:border-primary transition-all" data-level="2" type="button">
+              <div class="font-medium text-on-surface">Medium</div>
+              <div class="text-[10px] text-on-surface-variant">Balanced</div>
+            </button>
+            <button class="sens-opt-pill px-2.5 py-1.5 rounded-lg border border-surface-container-high text-center text-xs hover:border-primary transition-all" data-level="3" type="button">
+              <div class="font-medium text-on-surface">High</div>
+              <div class="text-[10px] text-on-surface-variant">Instant VAD</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Acoustic Output Profile in modal -->
+        <div>
+          <label class="block font-label-md text-label-md text-on-surface font-medium mb-1.5">Acoustic Output Profile</label>
+          <div class="grid grid-cols-3 gap-2" id="modal-acoustic-options">
+            <button class="acoustic-opt-pill px-2 py-1.5 rounded-lg border border-surface-container-high text-center text-xs hover:border-primary transition-all" data-mode="natural" type="button">
+              <div class="font-medium text-on-surface">Natural</div>
+              <div class="text-[10px] text-on-surface-variant">Balanced</div>
+            </button>
+            <button class="acoustic-opt-pill px-2 py-1.5 rounded-lg border border-surface-container-high text-center text-xs hover:border-primary transition-all" data-mode="clarity" type="button">
+              <div class="font-medium text-on-surface">Studio Clarity</div>
+              <div class="text-[10px] text-on-surface-variant">+3kHz Peak</div>
+            </button>
+            <button class="acoustic-opt-pill px-2 py-1.5 rounded-lg border border-surface-container-high text-center text-xs hover:border-primary transition-all" data-mode="warm" type="button">
+              <div class="font-medium text-on-surface">Warm Vocal</div>
+              <div class="text-[10px] text-on-surface-variant">+240Hz Shelf</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-space-xs border-t border-surface-container">
+        <button id="reset-voice-settings-btn" class="text-xs text-on-surface-variant hover:text-error transition-colors font-medium" type="button">Reset Defaults</button>
+        <button id="save-voice-settings-btn" class="px-4 py-1.5 rounded-lg bg-primary-container text-on-primary-container font-label-md text-label-md hover:bg-primary transition-colors shadow-sm" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Client Logic Scripts -->
+  <script src="/node_modules/@supabase/supabase-js/dist/umd/supabase.js"></script>
+  <script src="../supabase-client.js"></script>
+  <script src="../voice-assistant.js"></script>
+  <script src="../shared-nav.js"></script>
+  <script src="../sidebar.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta content="web_dashboard" name="shell-type"/>
+  <title>SmartAssist AI — Web Search Assistant</title>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+  <link href="../sidebar.css" rel="stylesheet"/>
+  <style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+
+    /* Markdown Styling in Answer View */
+    .search-markdown p { margin-bottom: 1rem; line-height: 1.65; }
+    .search-markdown ul, .search-markdown ol { margin-left: 1.25rem; margin-bottom: 1rem; }
+    .search-markdown li { margin-bottom: 0.35rem; }
+    .search-markdown h2 { font-size: 1.35rem; font-weight: 600; margin-top: 1.5rem; margin-bottom: 0.75rem; color: #1a1a2c; }
+    .search-markdown h3 { font-size: 1.15rem; font-weight: 600; margin-top: 1.25rem; margin-bottom: 0.5rem; color: #4a40c1; }
+    .search-markdown pre { margin: 1rem 0; padding: 1rem; border-radius: 0.75rem; background: #1a1a2c; color: #6ee7b7; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.8125rem; }
+    .search-markdown code { font-family: 'JetBrains Mono', monospace; font-size: 0.8125rem; }
+    .search-markdown table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.875rem; }
+    .search-markdown th { background: #e4e0f4; padding: 0.65rem 0.85rem; text-align: left; font-weight: 600; border-bottom: 1px solid #c8c4d6; }
+    .search-markdown td { padding: 0.65rem 0.85rem; border-bottom: 1px solid #efecff; }
+    .search-markdown tr:hover td { background: #f5f2ff; }
+    
+    /* Interactive Citation Pills */
+    .citation-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 2px;
+      padding: 1px 5px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      color: #4a40c1;
+      background: #e4e0f4;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      vertical-align: baseline;
+      border: 1px solid transparent;
+    }
+    .citation-tag:hover {
+      background: #4a40c1;
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 5px rgba(74, 64, 193, 0.25);
+    }
+  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary-container": "#635bdb",
+            "secondary-container": "#e4e0f4",
+            "tertiary-fixed": "#d9e3f0",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed": "#131d26",
+            "error": "#ba1a1a",
+            "on-secondary-fixed-variant": "#464555",
+            "on-tertiary-container": "#e7f1fe",
+            "surface-container": "#efecff",
+            "surface-tint": "#544bcb",
+            "secondary-fixed-dim": "#c8c4d7",
+            "on-tertiary-fixed-variant": "#3e4852",
+            "on-secondary-container": "#646373",
+            "surface-container-highest": "#e2e0fa",
+            "inverse-on-surface": "#f2efff",
+            "secondary-fixed": "#e4e0f4",
+            "outline-variant": "#c8c4d6",
+            "inverse-primary": "#c4c0ff",
+            "primary": "#4a40c1",
+            "background": "#fcf8ff",
+            "on-primary-container": "#f2eeff",
+            "on-secondary-fixed": "#1b1a28",
+            "tertiary-fixed-dim": "#bdc7d4",
+            "secondary": "#5e5d6d",
+            "surface-container-low": "#f5f2ff",
+            "on-error": "#ffffff",
+            "on-primary-fixed": "#120068",
+            "on-background": "#1a1a2c",
+            "on-error-container": "#93000a",
+            "on-surface": "#1a1a2c",
+            "surface-container-high": "#e8e5ff",
+            "surface-variant": "#e2e0fa",
+            "surface-bright": "#fcf8ff",
+            "surface": "#fcf8ff",
+            "primary-fixed": "#e3dfff",
+            "tertiary-container": "#646e79",
+            "surface-dim": "#dad7f1",
+            "outline": "#777585",
+            "on-primary-fixed-variant": "#3b2fb3",
+            "inverse-surface": "#2f2f42",
+            "primary-fixed-dim": "#c4c0ff",
+            "on-tertiary": "#ffffff",
+            "on-secondary": "#ffffff",
+            "error-container": "#ffdad6",
+            "on-surface-variant": "#474554",
+            "tertiary": "#4c5660",
+            "on-primary": "#ffffff"
+          },
+          borderRadius: {
+            DEFAULT: "0.25rem",
+            lg: "0.5rem",
+            xl: "0.75rem",
+            full: "9999px"
+          },
+          spacing: {
+            "space-lg": "1.5rem",
+            "gutter-desktop": "1.5rem",
+            "space-2xl": "3rem",
+            margin: "1rem",
+            "margin-desktop": "2rem",
+            gutter: "1rem",
+            "space-xl": "2rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem"
+          },
+          fontFamily: {
+            "headline-lg": ["Geist"],
+            "title-md": ["Geist"],
+            "headline-lg-mobile": ["Geist"],
+            "code-md": ["JetBrains Mono"],
+            "code-sm": ["JetBrains Mono"],
+            "headline-xl-mobile": ["Geist"],
+            "headline-xl": ["Geist"],
+            "label-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-sm": ["JetBrains Mono"],
+            "body-sm": ["Inter"],
+            "body-md": ["Inter"]
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased">
+  <!-- SIDEBAR NAVIGATION -->
+  <aside class="fixed left-0 top-0 h-full w-[260px] bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between overflow-hidden">
+    <div class="flex flex-col flex-1 min-h-0">
+      <div class="h-16 px-space-md flex items-center justify-between">
+        <div class="flex items-center gap-space-sm cursor-pointer" onclick="window.location.href='../01_main_chat_dashboard/code.html'">
+          <img alt="SmartAssist AI Logo" class="h-8 w-auto object-contain" src="../assets/logo.svg" onerror="this.onerror=null; this.src='logo.svg';"/>
+          <span class="font-title-md text-title-md text-on-surface">SmartAssist AI</span>
+        </div>
+        <button class="p-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg transition-colors" type="button" id="sidebar-collapse-btn">
+          <span class="material-symbols-outlined text-[20px]" id="sidebar-collapse-icon">keyboard_double_arrow_left</span>
+        </button>
+      </div>
+
+      <div class="px-space-md pt-space-xs pb-space-sm">
+        <button id="sidebarNewChatBtn" class="w-full h-10 px-space-md rounded-full bg-primary-container text-on-primary-container font-label-md text-label-md flex items-center justify-center gap-space-xs shadow-[0_1px_4px_rgba(99,91,219,0.25)] hover:bg-primary transition-all duration-200 active:scale-[0.98]" type="button" onclick="resetSearchWorkspace()">
+          <span class="material-symbols-outlined text-[18px]">add</span>
+          <span>New Search</span>
+        </button>
+      </div>
+
+      <div class="px-space-md py-space-xs">
+        <div class="relative flex items-center">
+          <span class="material-symbols-outlined absolute left-3 text-[18px] text-on-surface-variant">search</span>
+          <input id="sidebar-search-input" class="w-full pl-9 pr-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container/30 transition-all" placeholder="Search sessions..." type="text"/>
+        </div>
+      </div>
+
+      <div class="px-space-md pt-space-sm pb-space-xs">
+        <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Navigation</span>
+      </div>
+
+      <nav class="px-space-sm flex flex-col gap-0.5" data-active-classes="bg-secondary-container text-primary font-semibold">
+        <a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors font-label-md text-label-md" data-path="chat" href="../01_main_chat_dashboard/code.html">
+          <span class="material-symbols-outlined text-[20px]">chat_bubble</span>
+          <span>Chat</span>
+        </a>
+        <a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors font-label-md text-label-md" data-path="study-assistant" href="../03_study_assistant/code.html">
+          <span class="material-symbols-outlined text-[20px]">menu_book</span>
+          <span>Study Assistant</span>
+        </a>
+        <a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors font-label-md text-label-md" data-path="code-assistant" href="../04_code_assistant/code.html">
+          <span class="material-symbols-outlined text-[20px]">terminal</span>
+          <span>Code Assistant</span>
+        </a>
+        <a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors font-label-md text-label-md" data-path="voice-assistant" href="../11_voice_assistant/code.html">
+          <span class="material-symbols-outlined text-[20px]">mic</span>
+          <span>Voice Assistant</span>
+        </a>
+        <a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg transition-colors bg-secondary-container text-primary font-semibold shadow-xs" data-path="web-search" href="../12_web_search/code.html">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">travel_explore</span>
+          <span>Web Search</span>
+        </a>
+        <a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors font-label-md text-label-md" data-path="chat-with-pdf" href="../05_chat_with_pdf/code.html">
+          <span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
+          <span>Chat with PDF</span>
+        </a>
+        <a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors font-label-md text-label-md" data-path="settings" href="../06_settings/code.html">
+          <span class="material-symbols-outlined text-[20px]">settings</span>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="px-space-md pt-space-md pb-space-xs flex items-center justify-between">
+        <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Recent Searches</span>
+        <span class="font-code-sm text-code-sm text-on-surface-variant" id="sidebar-recent-count">0</span>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-space-sm flex flex-col gap-0.5" id="sidebar-recent-chats-list">
+        <!-- Rendered dynamically by sidebar.js -->
+      </div>
+    </div>
+
+    <!-- Sidebar Bottom Controls -->
+    <div class="p-space-md bg-surface-container/50 flex flex-col gap-space-sm">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-1 p-0.5 rounded-full bg-surface-container-highest">
+          <button class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-container-lowest shadow-sm text-on-surface font-label-sm text-label-sm transition-all" id="theme-btn-light" type="button" onclick="applyTheme('light')">
+            <span class="material-symbols-outlined text-[14px]">light_mode</span>
+            <span>Light</span>
+          </button>
+          <button class="flex items-center gap-1 px-2 py-0.5 rounded-full text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm transition-all" id="theme-btn-dark" type="button" onclick="applyTheme('dark')">
+            <span class="material-symbols-outlined text-[14px]">dark_mode</span>
+            <span>Dark</span>
+          </button>
+        </div>
+        <button class="p-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high rounded-lg transition-colors" id="sidebar-dock-btn" title="Collapse sidebar" type="button">
+          <span class="material-symbols-outlined text-[18px]" id="sidebar-dock-icon">dock_to_left</span>
+        </button>
+      </div>
+
+      <!-- User Profile Badge -->
+      <div class="flex items-center gap-space-sm pt-space-xs cursor-pointer" id="sidebar-profile-section" onclick="window.location.href='../06_settings/code.html'" title="Account Settings">
+        <div id="sidebarUserAvatarBadge" class="w-9 h-9 rounded-full bg-primary text-white font-semibold flex items-center justify-center shrink-0 tracking-wider shadow-sm select-none text-xs">--</div>
+        <div class="flex flex-col min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
+            <span class="font-label-md text-label-md text-on-surface truncate" id="sidebar-user-name">Loading...</span>
+          </div>
+          <span class="font-body-sm text-body-sm text-on-surface-variant truncate" id="sidebar-user-email">Account</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN PAGE WRAPPER -->
+  <div class="pl-[260px]" id="main-content-wrapper">
+    <!-- TOP HEADER -->
+    <header class="fixed top-0 left-[260px] right-0 h-16 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg">
+      <div class="flex items-center gap-space-md">
+        <img alt="SmartAssist AI Logo" class="h-8 w-auto object-contain cursor-pointer" onclick="window.location.href='../01_main_chat_dashboard/code.html'" src="../assets/logo.svg" onerror="this.onerror=null; this.src='logo.svg';"/>
+        <div class="flex items-center gap-space-xs font-body-sm text-body-sm text-on-surface-variant">
+          <span class="text-on-surface-variant">Workspace</span>
+          <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+          <span class="text-on-surface font-label-md text-label-md">Web Search Assistant</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-space-md">
+        <div class="flex items-center gap-space-sm">
+          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container font-code-sm text-code-sm text-primary" id="search-provider-badge">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>
+            <span id="provider-badge-text">Live Web Index</span>
+          </div>
+          <div class="flex items-center gap-1 px-2 py-1 rounded-full bg-surface-container-low font-code-sm text-code-sm text-tertiary">
+            <span class="material-symbols-outlined text-[14px]">bolt</span>
+            <span id="header-latency-text">Grounded</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-space-xs text-on-surface-variant">
+          <button class="p-1.5 rounded-lg hover:bg-surface-container hover:text-on-surface transition-colors" title="Documentation & Sources" type="button" onclick="showSearchInfoModal()">
+            <span class="material-symbols-outlined text-[20px]">help_outline</span>
+          </button>
+          <button class="p-1.5 rounded-lg hover:bg-surface-container hover:text-on-surface transition-colors relative" title="Notifications" type="button">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span class="w-2 h-2 rounded-full bg-primary-container absolute top-1.5 right-1.5"></span>
+          </button>
+        </div>
+        <div id="headerUserAvatarBadge" class="w-8 h-8 rounded-full bg-primary text-white font-semibold flex items-center justify-center text-xs ring-1 ring-outline-variant shadow-sm select-none cursor-pointer" onclick="window.location.href='../06_settings/code.html'" title="Account Settings">--</div>
+      </div>
+    </header>
+
+    <!-- MAIN BODY CONTENT -->
+    <main class="relative pt-16 bg-surface min-h-screen">
+      <!-- ===================================================================== -->
+      <!-- VIEW 1: INITIAL SEARCH STATE (Stitch 11) -->
+      <!-- ===================================================================== -->
+      <section id="search-initial-view" class="flex flex-col w-full px-space-lg lg:px-margin-desktop py-space-xl max-w-7xl mx-auto transition-opacity duration-300">
+        <!-- Configuration Alert Container (Shown if no valid API key is present) -->
+        <div id="config-alert-banner" class="hidden mb-space-lg p-space-md rounded-2xl bg-amber-500/10 border border-amber-500/30 text-on-surface flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md shadow-sm">
+          <div class="flex items-start gap-space-sm">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0 mt-0.5">
+              <span class="material-symbols-outlined text-[24px]">vpn_key_alert</span>
+            </div>
+            <div>
+              <h3 class="font-title-md text-title-md font-semibold text-amber-900 dark:text-amber-200">Search API Key Required</h3>
+              <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5 max-w-2xl" id="config-alert-text">
+                Live web search requires a search provider API key. Please configure <code class="px-1.5 py-0.5 rounded bg-surface-container font-code-sm font-semibold text-primary">TAVILY_API_KEY</code> (recommended from <a href="https://tavily.com" target="_blank" class="underline text-primary">tavily.com</a>) or <code class="px-1.5 py-0.5 rounded bg-surface-container font-code-sm font-semibold text-primary">BRAVE_SEARCH_API_KEY</code> in your <code class="px-1.5 py-0.5 rounded bg-surface-container font-code-sm font-semibold">.env</code> file.
+              </p>
+            </div>
+          </div>
+          <button onclick="checkProviderStatus()" class="px-4 py-2 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors shadow-sm shrink-0 flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]">refresh</span>
+            <span>Check Again</span>
+          </button>
+        </div>
+
+        <!-- Atmospheric Hero Section -->
+        <div class="relative w-full flex flex-col items-center justify-center pt-space-md pb-space-lg">
+          <div class="absolute -top-12 w-96 h-96 bg-primary-fixed/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
+          <div class="absolute top-16 right-1/4 w-64 h-64 bg-secondary-fixed/50 rounded-full blur-2xl pointer-events-none -z-10"></div>
+          
+          <div class="inline-flex items-center gap-space-xs px-3 py-1 rounded-full bg-surface-container text-primary font-code-sm text-code-sm mb-space-md shadow-sm">
+            <span class="material-symbols-outlined text-[16px]">hub</span>
+            <span>Autonomous Web Retrieval v2.4</span>
+            <span class="w-1 h-1 rounded-full bg-primary mx-1"></span>
+            <span class="text-on-surface-variant font-label-sm text-label-sm" id="hero-index-label">LIVE INDEX</span>
+          </div>
+
+          <h1 class="font-headline-xl text-headline-xl text-on-surface text-center tracking-tight mb-2">
+            What do you want to know?
+          </h1>
+          <p class="font-body-lg text-body-lg text-on-surface-variant text-center max-w-xl mb-space-lg">
+            Search the live web. Discover verified insights. Get strictly grounded answers.
+          </p>
+
+          <!-- Search Mode Selector (Quick vs Deep) -->
+          <div class="inline-flex p-1 rounded-full bg-surface-container-high/70 shadow-inner mb-space-lg backdrop-blur-md">
+            <button class="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-surface-container-lowest text-primary shadow-sm font-label-md text-label-md transition-all font-semibold" id="btn-quick" onclick="setMode('quick')">
+              <span class="material-symbols-outlined text-[18px]">bolt</span>
+              <span>Quick Search</span>
+            </button>
+            <button class="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all font-medium" id="btn-deep" onclick="setMode('deep')">
+              <span class="material-symbols-outlined text-[18px]">menu_book</span>
+              <span>Deep Research</span>
+            </button>
+          </div>
+
+          <!-- Omni Search Box -->
+          <div class="w-full max-w-3xl relative">
+            <div class="bg-surface-container-lowest rounded-2xl shadow-xl shadow-primary/5 transition-all focus-within:shadow-2xl focus-within:shadow-primary-container/15 flex flex-col p-space-sm sm:p-space-md">
+              <div class="flex items-center gap-space-sm px-space-xs">
+                <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-surface-container text-primary shrink-0">
+                  <span class="material-symbols-outlined text-[24px]">travel_explore</span>
+                </div>
+                <input class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant/70 font-body-lg text-body-lg focus:outline-none py-2" id="searchInput" placeholder="Ask anything or search the web..." type="text" autocomplete="off"/>
+              </div>
+
+              <div class="flex items-center justify-between mt-space-md pt-space-xs px-space-xs border-t-0 bg-surface-container-low/40 rounded-xl p-2">
+                <div class="flex items-center gap-space-xs">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container font-code-sm text-code-sm text-on-surface-variant" id="filter-badge">
+                    <span class="material-symbols-outlined text-[16px]">public</span>
+                    <span id="active-mode-label">Live Web</span>
+                  </span>
+                </div>
+                <div class="flex items-center gap-space-sm">
+                  <span class="hidden sm:flex items-center gap-1 font-code-sm text-[11px] text-on-surface-variant/80">
+                    <span>Press Return</span>
+                    <kbd class="px-1.5 py-0.5 rounded bg-surface-container font-mono text-[10px] text-on-surface">↵</kbd>
+                  </span>
+                  <button id="searchSubmitBtn" class="flex items-center justify-center w-10 h-10 rounded-xl bg-primary-container text-on-primary-container hover:bg-primary shadow-md shadow-primary-container/30 transition-all active:scale-95 cursor-pointer" onclick="executeSearch()" type="button" title="Execute Search">
+                    <span class="material-symbols-outlined text-[20px]" id="searchSubmitBtnIcon">arrow_forward</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Grounding Trust Badge -->
+            <div class="flex items-center justify-center gap-2 mt-3 text-on-surface-variant font-code-sm text-code-sm">
+              <span class="material-symbols-outlined text-[16px] text-primary">verified_user</span>
+              <span>Grounded across real-time web indexes</span>
+              <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+              <span class="text-primary font-medium">Zero Hallucination Tolerance</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Suggested Inquiries (Stitch Bento Grid) -->
+        <div class="w-full mt-space-lg">
+          <div class="flex items-center justify-between mb-space-md">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[20px] text-primary">auto_awesome</span>
+              <h2 class="font-title-md text-title-md text-on-surface tracking-tight font-semibold">Suggested Inquiries</h2>
+            </div>
+            <span class="font-code-sm text-code-sm text-on-surface-variant">Real-time technical benchmarks</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md">
+            <!-- Card 1 -->
+            <div class="group relative bg-surface-container-lowest p-space-md rounded-2xl shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col justify-between overflow-hidden" onclick="selectSuggestion('Latest AI developments in 2026')">
+              <div class="absolute -right-4 -top-4 w-24 h-24 bg-primary-fixed/20 rounded-full blur-xl group-hover:scale-125 transition-transform duration-300"></div>
+              <div>
+                <div class="flex items-center justify-between mb-space-sm">
+                  <div class="w-9 h-9 rounded-xl bg-secondary-container text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[20px]">auto_awesome</span>
+                  </div>
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all">north_east</span>
+                </div>
+                <h3 class="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors mb-1 font-semibold">
+                  Latest AI developments in 2026
+                </h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Multi-modal reasoning, agentic ecosystems &amp; zero-shot neural memory.
+                </p>
+              </div>
+              <div class="flex items-center gap-2 mt-space-md pt-space-xs">
+                <span class="px-2 py-0.5 rounded-full bg-surface-container font-code-sm text-[11px] text-primary font-medium">AI Research</span>
+                <span class="font-code-sm text-[11px] text-on-surface-variant">42k queries</span>
+              </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="group relative bg-surface-container-lowest p-space-md rounded-2xl shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col justify-between overflow-hidden" onclick="selectSuggestion('Best programming languages for software development')">
+              <div class="absolute -right-4 -top-4 w-24 h-24 bg-secondary-fixed/30 rounded-full blur-xl group-hover:scale-125 transition-transform duration-300"></div>
+              <div>
+                <div class="flex items-center justify-between mb-space-sm">
+                  <div class="w-9 h-9 rounded-xl bg-surface-container text-on-surface flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[20px]">terminal</span>
+                  </div>
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all">north_east</span>
+                </div>
+                <h3 class="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors mb-1 font-semibold">
+                  Best programming languages for software development
+                </h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Rust, Python, TypeScript benchmarks and compiler performance comparisons.
+                </p>
+              </div>
+              <div class="flex items-center gap-2 mt-space-md pt-space-xs">
+                <span class="px-2 py-0.5 rounded-full bg-surface-container font-code-sm text-[11px] text-secondary font-medium">Systems</span>
+                <span class="font-code-sm text-[11px] text-on-surface-variant">19k queries</span>
+              </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="group relative bg-surface-container-lowest p-space-md rounded-2xl shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col justify-between overflow-hidden" onclick="selectSuggestion('How does Generative AI work?')">
+              <div class="absolute -right-4 -top-4 w-24 h-24 bg-primary-fixed/20 rounded-full blur-xl group-hover:scale-125 transition-transform duration-300"></div>
+              <div>
+                <div class="flex items-center justify-between mb-space-sm">
+                  <div class="w-9 h-9 rounded-xl bg-surface-container text-primary flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[20px]">psychology</span>
+                  </div>
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all">north_east</span>
+                </div>
+                <h3 class="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors mb-1 font-semibold">
+                  How does Generative AI work?
+                </h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Diffusion models, transformer pipelines, latent spaces, and tokenizer weights.
+                </p>
+              </div>
+              <div class="flex items-center gap-2 mt-space-md pt-space-xs">
+                <span class="px-2 py-0.5 rounded-full bg-surface-container font-code-sm text-[11px] text-primary font-medium">Foundations</span>
+                <span class="font-code-sm text-[11px] text-on-surface-variant">61k queries</span>
+              </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="group relative bg-surface-container-lowest p-space-md rounded-2xl shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col justify-between overflow-hidden" onclick="selectSuggestion('Latest technology trends in cloud native computing')">
+              <div class="absolute -right-4 -top-4 w-24 h-24 bg-tertiary-fixed/30 rounded-full blur-xl group-hover:scale-125 transition-transform duration-300"></div>
+              <div>
+                <div class="flex items-center justify-between mb-space-sm">
+                  <div class="w-9 h-9 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[20px]">trending_up</span>
+                  </div>
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all">north_east</span>
+                </div>
+                <h3 class="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors mb-1 font-semibold">
+                  Cloud native architecture trends
+                </h3>
+                <p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Edge intelligence, eBPF observability, serverless Wasm runtimes &amp; microVMs.
+                </p>
+              </div>
+              <div class="flex items-center gap-2 mt-space-md pt-space-xs">
+                <span class="px-2 py-0.5 rounded-full bg-surface-container font-code-sm text-[11px] text-tertiary font-medium">Infrastructure</span>
+                <span class="font-code-sm text-[11px] text-on-surface-variant">33k queries</span>
+              </div>
+            </div>
+
+            <!-- Card 5 (Span 2) -->
+            <div class="group relative bg-surface-container-lowest p-space-md rounded-2xl shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer flex flex-col justify-between overflow-hidden md:col-span-2 lg:col-span-2" onclick="selectSuggestion('Compare React 19 and Angular in 2026')">
+              <div class="absolute -right-4 -top-4 w-32 h-32 bg-primary-fixed/30 rounded-full blur-2xl group-hover:scale-125 transition-transform duration-300"></div>
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+                <div class="max-w-xl">
+                  <div class="flex items-center gap-space-xs mb-space-sm">
+                    <div class="w-9 h-9 rounded-xl bg-secondary-container text-primary flex items-center justify-center">
+                      <span class="material-symbols-outlined text-[20px]">layers</span>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full bg-surface-container font-code-sm text-[11px] text-primary font-medium">Framework Battle</span>
+                  </div>
+                  <h3 class="font-title-md text-title-md text-on-surface group-hover:text-primary transition-colors mb-1 font-semibold">
+                    Compare React 19 and Angular in 2026
+                  </h3>
+                  <p class="font-body-sm text-body-sm text-on-surface-variant">
+                    Architectural deep-dive: Signals reactivity, hydration benchmarks, enterprise governance, and compiler times.
+                  </p>
+                </div>
+                <div class="shrink-0 flex items-center gap-space-sm">
+                  <div class="flex -space-x-2 overflow-hidden py-1">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface-container font-code-sm text-[11px] text-primary font-bold shadow-sm">RE</span>
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary-fixed text-on-primary-fixed font-code-sm text-[11px] font-bold shadow-sm">NG</span>
+                  </div>
+                  <div class="w-8 h-8 rounded-full bg-surface-container group-hover:bg-primary-container group-hover:text-on-primary-container text-on-surface-variant flex items-center justify-center transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 mt-space-md pt-space-xs">
+                <span class="font-code-sm text-[11px] text-on-surface-variant">Curated benchmark</span>
+                <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+                <span class="font-code-sm text-[11px] text-primary font-medium">Full comparative matrix</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 2: SEARCHING / PROGRESS STATE (Stitch 12) -->
+      <!-- ===================================================================== -->
+      <section id="search-progress-view" class="hidden flex-col w-full px-space-lg lg:px-margin-desktop py-space-md max-w-7xl mx-auto transition-opacity duration-300">
+        <!-- Top Active Query Capsule -->
+        <div class="relative overflow-hidden rounded-xl bg-surface-container-lowest shadow-md p-space-md flex flex-col md:flex-row md:items-center justify-between gap-space-md mb-space-lg">
+          <div class="absolute -top-12 -left-12 w-48 h-48 bg-primary-container/10 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="flex items-start md:items-center gap-space-sm z-10 min-w-0">
+            <div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary shrink-0 shadow-sm">
+              <span class="material-symbols-outlined text-[22px]">travel_explore</span>
+            </div>
+            <div class="flex flex-col min-w-0">
+              <div class="flex items-center gap-space-xs flex-wrap">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant">Active Search Query</span>
+                <span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-code-sm text-code-sm flex items-center gap-1 font-semibold" id="progress-mode-badge">
+                  <span class="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span>
+                  <span id="progress-mode-text">Deep Research Mode</span>
+                </span>
+              </div>
+              <h2 class="font-title-md text-title-md text-on-surface truncate mt-0.5 font-semibold" id="progress-query-title">
+                Searching...
+              </h2>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-space-sm z-10 shrink-0 self-end md:self-auto">
+            <button class="h-9 px-space-md rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center gap-space-xs shadow-sm hover:bg-surface-container-high transition-colors" id="btn-toggle-logs" onclick="toggleRawLogs()">
+              <span class="material-symbols-outlined text-[18px]">terminal</span>
+              <span>View Logs</span>
+            </button>
+            <button class="h-9 px-space-md rounded-lg bg-error-container text-error hover:bg-error hover:text-on-error font-label-md text-label-md flex items-center gap-space-xs shadow-sm transition-colors" onclick="cancelActiveSearch()">
+              <span class="material-symbols-outlined text-[18px]">close</span>
+              <span>Cancel</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bento Grid Progress Pipeline -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+          <!-- Left 8 cols: Autonomous Synthesis Steps -->
+          <div class="lg:col-span-8 flex flex-col gap-space-lg">
+            <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm relative overflow-hidden">
+              <div class="flex items-center justify-between pb-space-md mb-space-md border-b border-surface-container-high">
+                <div class="flex items-center gap-space-sm">
+                  <div class="relative flex items-center justify-center w-7 h-7">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-container opacity-40"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-primary-container"></span>
+                  </div>
+                  <h3 class="font-title-md text-title-md text-on-surface font-semibold">Autonomous Synthesis Pipeline</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="font-label-sm text-label-sm uppercase text-on-surface-variant" id="pipeline-step-indicator">Step 1 of 4</span>
+                  <span class="px-2 py-0.5 rounded-full bg-surface-container-high font-code-sm text-code-sm text-primary font-semibold" id="pipeline-percent-badge">25% complete</span>
+                </div>
+              </div>
+
+              <!-- Pipeline Steps Container -->
+              <div class="flex flex-col gap-space-md relative" id="pipeline-steps-container">
+                <!-- Injected dynamically by web-search.js -->
+              </div>
+            </div>
+
+            <!-- Raw Terminal Logs (Collapsible) -->
+            <div id="raw-logs-drawer" class="hidden bg-[#131d26] text-slate-200 p-space-md rounded-xl font-code-sm text-xs shadow-md border border-slate-700">
+              <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-700 text-slate-400">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[16px] text-emerald-400">terminal</span>
+                  <span class="font-bold">Autonomous Research Logs</span>
+                </div>
+                <button onclick="clearRawLogs()" class="hover:text-white text-slate-400">Clear</button>
+              </div>
+              <div id="raw-logs-content" class="flex flex-col gap-1 max-h-48 overflow-y-auto font-mono">
+                <!-- Log entries -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 4 cols: Live Discovered Sources Preview -->
+          <div class="lg:col-span-4 flex flex-col gap-space-sm">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="font-label-sm text-label-sm uppercase tracking-wider text-on-surface-variant font-semibold">Live Sources</span>
+                <span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+              </div>
+              <span class="font-code-sm text-code-sm text-on-surface-variant" id="progress-sources-count">Discovering...</span>
+            </div>
+
+            <div class="flex flex-col gap-2.5" id="progress-streamed-sources">
+              <!-- Live stream cards -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 3: ANSWER & SOURCES STATE (Stitch 13) -->
+      <!-- ===================================================================== -->
+      <section id="search-answer-view" class="hidden flex-col w-full max-w-[1240px] mx-auto px-space-md lg:px-space-xl py-space-lg gap-space-lg pb-36 transition-opacity duration-300">
+        <!-- Top Query Header & Actions Bar -->
+        <header class="flex flex-col gap-space-sm bg-surface-container-lowest p-space-lg rounded-xl shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-space-sm">
+            <div class="flex items-center gap-space-xs font-code-sm text-code-sm text-primary bg-primary-fixed/40 px-2.5 py-1 rounded-full">
+              <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">travel_explore</span>
+              <span class="font-medium" id="answer-mode-badge">Grounded Web Index</span>
+            </div>
+            <div class="flex items-center gap-space-sm text-on-surface-variant font-label-sm text-label-sm">
+              <span class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-[15px]">schedule</span>
+                <span id="answer-timestamp">Just now</span>
+              </span>
+              <span>•</span>
+              <span class="flex items-center gap-1">
+                <span class="material-symbols-outlined text-[15px]">link</span>
+                <span id="answer-cited-count">0 sources cited</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Main Query Title -->
+          <h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight mt-1" id="answer-query-title">
+            Research Query
+          </h1>
+
+          <!-- Actions Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-space-md pt-space-xs border-t border-surface-container-high/50 mt-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container font-code-sm text-code-sm text-tertiary" id="answer-tag-provider">Tavily Verified</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container font-code-sm text-code-sm text-primary" id="answer-tag-speed">Real-time</span>
+            </div>
+
+            <div class="flex items-center gap-space-xs flex-wrap">
+              <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors font-label-md text-label-md cursor-pointer" onclick="copyAnswerText()" title="Copy formatted answer">
+                <span class="material-symbols-outlined text-[18px]">content_copy</span>
+                <span>Copy</span>
+              </button>
+              <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors font-label-md text-label-md cursor-pointer" onclick="shareResearchLink()" title="Share research link">
+                <span class="material-symbols-outlined text-[18px]">share</span>
+                <span>Share</span>
+              </button>
+              <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors font-label-md text-label-md cursor-pointer" onclick="exportToMarkdown()" title="Export Markdown file">
+                <span class="material-symbols-outlined text-[18px]">drive_file_move</span>
+                <span>Export Notes</span>
+              </button>
+              <button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-label-md text-label-md cursor-pointer font-medium" onclick="regenerateSearch()" title="Re-evaluate with fresh web pass">
+                <span class="material-symbols-outlined text-[18px]">sync</span>
+                <span>Regenerate</span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Sources Shelf (Bento Grid Style) -->
+        <section class="flex flex-col gap-space-sm" id="sources-shelf-section">
+          <div class="flex items-center justify-between px-1">
+            <div class="flex items-center gap-space-xs">
+              <span class="material-symbols-outlined text-primary text-[20px]">layers</span>
+              <h2 class="font-title-md text-title-md text-on-surface font-semibold">Primary Grounded Sources</h2>
+              <span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-code-sm text-code-sm font-medium" id="sources-badge-count">0 sources</span>
+            </div>
+            <button id="toggle-all-sources-btn" class="flex items-center gap-1 text-primary hover:text-primary-container font-label-md text-label-md transition-colors font-semibold cursor-pointer" onclick="toggleAllSourcesView()">
+              <span id="toggle-all-sources-text">View all sources</span>
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </button>
+          </div>
+
+          <!-- Bento Grid of Sources -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-md" id="sources-bento-grid">
+            <!-- Source cards rendered dynamically -->
+          </div>
+        </section>
+
+        <!-- AI Answer Document -->
+        <article class="flex flex-col gap-space-lg bg-surface-container-lowest p-space-lg lg:p-space-xl rounded-xl shadow-sm">
+          <div class="flex items-center justify-between pb-2 border-b border-surface-container-high/50">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+              <span class="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Comprehensive Grounded Synthesis</span>
+            </div>
+            <span class="font-code-sm text-code-sm text-on-surface-variant" id="citations-verified-pill">All citations verified</span>
+          </div>
+
+          <div id="answer-content-body" class="search-markdown font-body-md text-on-surface leading-relaxed">
+            <!-- Rendered markdown answer with clickable citations -->
+          </div>
+        </article>
+
+        <!-- Suggested Follow-up Inquiries -->
+        <section class="flex flex-col gap-space-sm pt-space-xs" id="follow-ups-section">
+          <div class="flex items-center gap-2 text-on-surface-variant">
+            <span class="material-symbols-outlined text-[18px]">quickreply</span>
+            <h3 class="font-label-md text-label-md uppercase tracking-wider font-semibold">Suggested Follow-up Inquiries</h3>
+          </div>
+          <div class="flex flex-wrap gap-space-sm" id="follow-ups-container">
+            <!-- Follow-up chips rendered dynamically -->
+          </div>
+        </section>
+
+        <!-- Sticky Bottom Follow-up Input Bar (Stitch 13) -->
+        <div class="fixed bottom-4 left-[260px] right-0 px-space-md lg:px-space-xl pointer-events-none z-30" id="sticky-followup-bar">
+          <div class="max-w-[1000px] mx-auto bg-surface-container-lowest/95 backdrop-blur-xl p-space-sm rounded-2xl shadow-xl border border-surface-container-high pointer-events-auto">
+            <form class="flex items-center gap-space-sm" onsubmit="handleFollowUpSubmit(event)">
+              <button class="flex items-center gap-1 px-3 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors font-label-md text-label-md shrink-0" type="button" onclick="setMode(currentMode === 'quick' ? 'deep' : 'quick')">
+                <span class="material-symbols-outlined text-[18px]" id="sticky-mode-icon">bolt</span>
+                <span class="hidden sm:inline" id="sticky-mode-label">Quick Search</span>
+              </button>
+
+              <div class="flex-1 relative flex items-center">
+                <input class="w-full bg-transparent px-space-sm py-2 text-on-surface placeholder:text-on-surface-variant font-body-md text-body-md focus:outline-none" id="followUpInput" placeholder="Ask a follow-up question or dive deeper into sources..." type="text" autocomplete="off"/>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button class="h-10 px-4 rounded-xl bg-primary-container hover:bg-primary text-on-primary-container font-label-md text-label-md flex items-center justify-center gap-1.5 transition-all duration-150 active:scale-95 shadow-sm cursor-pointer" type="submit">
+                  <span>Send</span>
+                  <span class="material-symbols-outlined text-[18px]">arrow_upward</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-20 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- SCRIPTS -->
+  <script src="/node_modules/@supabase/supabase-js/dist/umd/supabase.js"></script>
+  <script src="../supabase-client.js"></script>
+  <script src="../shared-nav.js"></script>
+  <script src="../sidebar.js"></script>
+  <script src="web-search.js"></script>
+  <script>
+    // Synchronize Supabase user profile & avatars seamlessly
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (window.SmartAssistAuth) {
+        try {
+          const profile = await window.SmartAssistAuth.getProfile();
+          if (profile) {
+            window.SmartAssistAuth.syncAllAvatarsAndNames(profile);
+          } else {
+            const raw = localStorage.getItem('smartassist_user') || sessionStorage.getItem('smartassist_user');
+            if (raw) {
+              const u = JSON.parse(raw);
+              if (u) {
+                window.SmartAssistAuth.syncAllAvatarsAndNames({
+                  fullName: u.name || 'User',
+                  email: u.email || '',
+                  avatarUrl: u.avatarUrl || '',
+                  initials: window.SmartAssistAuth.getInitials(u.name, u.email)
+                });
+              }
+            } else {
+              const sBadge = document.getElementById('sidebarUserAvatarBadge');
+              const hBadge = document.getElementById('headerUserAvatarBadge');
+              const sName = document.getElementById('sidebar-user-name');
+              const sEmail = document.getElementById('sidebar-user-email');
+              if (sBadge && (sBadge.textContent === '--' || !sBadge.textContent.trim())) sBadge.textContent = 'U';
+              if (hBadge && (hBadge.textContent === '--' || !hBadge.textContent.trim())) hBadge.textContent = 'U';
+              if (sName && (sName.textContent === 'Loading...' || !sName.textContent.trim())) sName.textContent = 'User';
+              if (sEmail && (sEmail.textContent === 'Account' || !sEmail.textContent.trim())) sEmail.textContent = 'Active Account';
+            }
+          }
+        } catch (e) {
+          console.warn('[WebSearch] Profile sync error:', e);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+
