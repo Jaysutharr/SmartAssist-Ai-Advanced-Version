@@ -1,5 +1,10 @@
 # SmartAssist AI
 
+## 🚀 Live Demo
+
+**Try SmartAssist AI here:**  
+https://smartassist-ai-advanced-version.onrender.com
+
 **SmartAssist AI** is an AI-powered productivity and learning workspace built around Google Gemini. Instead of putting every task into one general chatbot, it brings together focused assistants for everyday conversations, studying, coding, document Q&A, voice interaction, and web research.
 
 The application has a browser-based interface and a Node.js/Express backend. Gemini powers the AI features, while Supabase can optionally provide authentication and cloud persistence.
